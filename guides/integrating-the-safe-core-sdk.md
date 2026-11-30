@@ -67,10 +67,12 @@ Each client is created the first time it is used, so only the services you use n
 const apiKit = new SafeApiKit({ apiKey })
 
 const safeInfo = await apiKit.indexer.getSafeInfo(safeAddress, { chainId: 1n })
-const { results } = await apiKit.queue.getPendingTransactions({
-  address: safeAddress,
-  chainIds: [1n]
-})
+const { results } = await apiKit.queue.getPendingTransactions([
+  {
+    address: safeAddress,
+    chainIds: [1n]
+  }
+])
 ```
 
 ### Initialize the Protocol Kit
@@ -232,7 +234,7 @@ We can specify the `nonce` of our Safe transaction as long as it is not lower th
 
 ```js
 const { results } = await apiKit.queue.getPendingTransactions(
-  { address: safeAddress, chainIds: [chainId] },
+  [{ address: safeAddress, chainIds: [chainId] }],
   { nonceOrder: 'desc', limit: 1 }
 )
 const nonce = results.length ? Number(results[0].nonce) + 1 : await protocolKit.getNonce()
@@ -270,10 +272,12 @@ The transaction is then available on the Safe Queue Service and the owners can r
 Get a list of pending transactions:
 
 ```js
-const pendingTxs = await apiKit.queue.getPendingTransactions({
-  address: safeAddress,
-  chainIds: [chainId]
-})
+const pendingTxs = await apiKit.queue.getPendingTransactions([
+  {
+    address: safeAddress,
+    chainIds: [chainId]
+  }
+])
 ```
 
 Get a specific transaction given its Safe transaction hash:

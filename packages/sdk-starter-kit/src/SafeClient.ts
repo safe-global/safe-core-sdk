@@ -148,10 +148,12 @@ export class SafeClient extends BaseClient {
   async getPendingTransactions(): Promise<TransactionListResponse> {
     const safeAddress = await this.protocolKit.getAddress()
 
-    return this.apiKit.queue.getPendingTransactions({
-      address: safeAddress,
-      chainIds: [await this.protocolKit.getChainId()]
-    })
+    return this.apiKit.queue.getPendingTransactions([
+      {
+        address: safeAddress,
+        chainIds: [await this.protocolKit.getChainId()]
+      }
+    ])
   }
 
   /**

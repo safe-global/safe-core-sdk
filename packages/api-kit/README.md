@@ -105,7 +105,7 @@ await apiKit.queue.getTransactions({
 // when a Safe doesn't exist on one of its chains.
 // `getTransactions` with `executed: false` is not the pending list: it also returns the transactions
 // replaced by another one with the same nonce, which can never be executed
-await apiKit.queue.getPendingTransactions({ address: safeAddress, chainIds: [1n] })
+await apiKit.queue.getPendingTransactions([{ address: safeAddress, chainIds: [1n] }])
 await apiKit.queue.getPendingTransactions([
   { address: safeAddress, chainIds: [1n, 137n] },
   { address: otherSafeAddress, chainIds: [10n] }

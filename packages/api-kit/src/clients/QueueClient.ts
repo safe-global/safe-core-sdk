@@ -275,30 +275,33 @@ export class QueueClient extends BaseClient {
   }
 
   /**
-   * Lists the pending multisig transactions of one or several Safes, merged in one paginated list: not executed
+   * Lists the pending multisig transactions of the given Safes, merged in one paginated list: not executed
    * and with a nonce equal or higher than the current one. `getTransactions` with `executed: false` is not
    * equivalent, it also returns the transactions replaced by another one with the same nonce.
    *
    * The service needs the chains of every Safe, and the request fails as a whole when a Safe doesn't exist
    * on one of them.
    *
-   * @param safes - One or several Safes, each with its chains: `{ address, chainIds }`
+   * @param safes - The Safes, each with its chains: `[{ address, chainIds }]`
    * @param options - Sort and pagination
    * @returns The list of pending transactions
+   * @throws "The Safes must be an array of { address, chainIds }"
    * @throws "At least one Safe is required"
    * @throws "Invalid Safe address"
    * @throws "At least one chainId is required for each Safe"
    */
   async getPendingTransactions(
-    safes: SafeChains | SafeChains[],
+    safes: SafeChains[],
     { nonceOrder, limit, offset }: GetPendingTransactionsOptions = {}
   ): Promise<TransactionListResponse> {
-    const safeList = Array.isArray(safes) ? safes : [safes]
-    if (safeList.length === 0) {
+    if (!Array.isArray(safes)) {
+      throw new Error('The Safes must be an array of { address, chainIds }')
+    }
+    if (safes.length === 0) {
       throw new Error('At least one Safe is required')
     }
     const url = new URL(`${this.baseUrl}/v1/multisig-transactions/queue`)
-    safeList.forEach(({ address, chainIds } = {} as SafeChains) => {
+    safes.forEach(({ address, chainIds } = {} as SafeChains) => {
       if (!address) {
         throw new Error('Invalid Safe address')
       }

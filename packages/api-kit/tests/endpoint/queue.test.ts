@@ -496,7 +496,7 @@ describe('Queue service endpoints', () => {
     it('getPendingTransactions', async () => {
       await chai
         .expect(
-          safeApiKit.queue.getPendingTransactions({ address: safeAddress, chainIds: [chainId] })
+          safeApiKit.queue.getPendingTransactions([{ address: safeAddress, chainIds: [chainId] }])
         )
         .to.be.eventually.deep.equals(OK)
       chai.expect(fetchData).to.have.been.calledWith({
@@ -528,20 +528,30 @@ describe('Queue service endpoints', () => {
         .expect(safeApiKit.queue.getPendingTransactions([]))
         .to.be.rejectedWith('At least one Safe is required')
       await chai
-        .expect(safeApiKit.queue.getPendingTransactions({ address: '', chainIds: [chainId] }))
+        .expect(safeApiKit.queue.getPendingTransactions([{ address: '', chainIds: [chainId] }]))
         .to.be.rejectedWith('Invalid Safe address')
-      await chai
-        .expect(safeApiKit.queue.getPendingTransactions(safeAddress as unknown as SafeChains))
-        .to.be.rejectedWith('Invalid Safe address')
-      await chai
-        .expect(safeApiKit.queue.getPendingTransactions({ address: safeAddress, chainIds: [] }))
-        .to.be.rejectedWith('At least one chainId is required for each Safe')
       await chai
         .expect(
           safeApiKit.queue.getPendingTransactions({
-            address: eip3770SafeAddress,
+            address: safeAddress,
             chainIds: [chainId]
-          })
+          } as unknown as SafeChains[])
+        )
+        .to.be.rejectedWith('The Safes must be an array of { address, chainIds }')
+      await chai
+        .expect(safeApiKit.queue.getPendingTransactions([safeAddress as unknown as SafeChains]))
+        .to.be.rejectedWith('Invalid Safe address')
+      await chai
+        .expect(safeApiKit.queue.getPendingTransactions([{ address: safeAddress, chainIds: [] }]))
+        .to.be.rejectedWith('At least one chainId is required for each Safe')
+      await chai
+        .expect(
+          safeApiKit.queue.getPendingTransactions([
+            {
+              address: eip3770SafeAddress,
+              chainIds: [chainId]
+            }
+          ])
         )
         .to.be.rejectedWith(
           `The Safes of a list take an address without EIP-3770 prefix, and their chains in chainIds: ${eip3770SafeAddress}`

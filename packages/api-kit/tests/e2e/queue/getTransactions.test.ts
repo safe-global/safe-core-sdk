@@ -38,9 +38,7 @@ describe('queue.getTransactions', () => {
 
     chai.expect(count).to.be.equal(count1 + count2)
     results.forEach((transaction) => {
-      chai
-        .expect([safeAddress1.toLowerCase(), safeAddress2.toLowerCase()])
-        .to.include(transaction.safe.toLowerCase())
+      chai.expect([safeAddress1, safeAddress2]).to.include(transaction.safe)
     })
   })
 

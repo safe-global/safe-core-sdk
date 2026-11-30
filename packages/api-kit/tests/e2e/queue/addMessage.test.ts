@@ -65,7 +65,7 @@ describeif(semverSatisfies(safeVersionDeployed, '>=1.4.1'))(`[${version}] addMes
     })
 
     chai.expect(messageResponse.message).to.eq(rawMessage)
-    chai.expect(messageResponse.safe.toLowerCase()).to.eq(safeAddress.toLowerCase())
+    chai.expect(messageResponse.safe).to.eq(safeAddress)
     chai.expect(messageResponse.messageHash).to.be.a('string')
     chai.expect(messageResponse.confirmations.length).to.eq(1)
   })

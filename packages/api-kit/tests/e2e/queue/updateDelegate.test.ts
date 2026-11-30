@@ -95,7 +95,7 @@ describe(`[${version}] updateSafeDelegate`, () => {
       label: 'New label'
     })
     chai.expect(delegateResponse.label).to.be.equal('New label')
-    chai.expect(delegateResponse.delegate.toLowerCase()).to.be.equal(delegateAddress.toLowerCase())
+    chai.expect(delegateResponse.delegate).to.be.equal(delegateAddress)
 
     const { results } = await safeApiKit.queue.getDelegates({ safeAddress, delegateAddress })
     chai.expect(results.length).to.be.eq(1)

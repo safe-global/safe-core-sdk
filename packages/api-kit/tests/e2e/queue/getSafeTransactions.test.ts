@@ -38,7 +38,7 @@ describe('getMultisigTransactions', () => {
     chai.expect(count).to.be.greaterThanOrEqual(10)
     chai.expect(results.length).to.be.equal(Math.min(count, 50))
     results.map((transaction) => {
-      chai.expect(transaction.safe.toLowerCase()).to.be.equal(safeAddress.toLowerCase())
+      chai.expect(transaction.safe).to.be.equal(safeAddress)
       chai.expect(transaction.chainId).to.be.equal(config.CHAIN_ID.toString())
     })
   })
@@ -52,7 +52,7 @@ describe('getMultisigTransactions', () => {
     chai.expect(count).to.be.greaterThanOrEqual(10)
     chai.expect(results.length).to.be.equal(Math.min(count, 50))
     results.map((transaction) => {
-      chai.expect(transaction.safe.toLowerCase()).to.be.equal(safeAddress.toLowerCase())
+      chai.expect(transaction.safe).to.be.equal(safeAddress)
     })
   })
 

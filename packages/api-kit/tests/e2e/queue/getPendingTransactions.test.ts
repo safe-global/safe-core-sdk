@@ -51,7 +51,7 @@ describe('getPendingTransactions', () => {
     chai.expect(transactionList.results.length).to.be.equal(10)
     transactionList.results.forEach((transaction) => {
       chai.expect(transaction.txHash).to.be.null
-      chai.expect(transaction.safe.toLowerCase()).to.be.equal(safeAddress.toLowerCase())
+      chai.expect(transaction.safe).to.be.equal(safeAddress)
     })
   })
 

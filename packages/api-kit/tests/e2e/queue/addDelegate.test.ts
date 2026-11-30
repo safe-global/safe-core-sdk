@@ -57,7 +57,7 @@ describe(`[${version}] addSafeDelegate`, () => {
       chainId: config.CHAIN_ID
     }
     const delegateResponse = await safeApiKit.queue.addDelegate(delegateConfig)
-    chai.expect(delegateResponse.delegate.toLowerCase()).to.be.equal(delegateAddress.toLowerCase())
+    chai.expect(delegateResponse.delegate).to.be.equal(delegateAddress)
     chai.expect(delegateResponse.label).to.be.null
   })
 
@@ -126,11 +126,9 @@ describe(`[${version}] addSafeDelegate`, () => {
 
     chai.expect(initialDelegates.length).to.be.eq(0)
     const delegateResponse = await safeApiKit.queue.addDelegate(delegateConfig)
-    chai.expect(delegateResponse.safe?.toLowerCase()).to.be.equal(safeAddress.toLowerCase())
-    chai.expect(delegateResponse.delegate.toLowerCase()).to.be.equal(delegateAddress.toLowerCase())
-    chai
-      .expect(delegateResponse.delegator.toLowerCase())
-      .to.be.equal(delegatorAddress.toLowerCase())
+    chai.expect(delegateResponse.safe).to.be.equal(safeAddress)
+    chai.expect(delegateResponse.delegate).to.be.equal(delegateAddress)
+    chai.expect(delegateResponse.delegator).to.be.equal(delegatorAddress)
     chai.expect(delegateResponse.chainId).to.be.equal(config.CHAIN_ID.toString())
     chai.expect(delegateResponse.label).to.be.equal(delegateConfig.label)
     const { results: finalDelegates } = await safeApiKit.queue.getDelegates({ safeAddress })
@@ -153,10 +151,8 @@ describe(`[${version}] addSafeDelegate`, () => {
     chai.expect(initialDelegates.length).to.be.eq(0)
     const delegateResponse = await safeApiKit.queue.addDelegate(delegateConfig)
     chai.expect(delegateResponse.safe).to.be.null
-    chai.expect(delegateResponse.delegate.toLowerCase()).to.be.equal(delegateAddress.toLowerCase())
-    chai
-      .expect(delegateResponse.delegator.toLowerCase())
-      .to.be.equal(delegatorAddress.toLowerCase())
+    chai.expect(delegateResponse.delegate).to.be.equal(delegateAddress)
+    chai.expect(delegateResponse.delegator).to.be.equal(delegatorAddress)
     chai.expect(delegateResponse.label).to.be.equal(delegateConfig.label)
     const { results: finalDelegates } = await safeApiKit.queue.getDelegates({
       delegateAddress,
@@ -185,11 +181,9 @@ describe(`[${version}] addSafeDelegate`, () => {
 
     chai.expect(initialDelegates.length).to.be.eq(0)
     const delegateResponse = await safeApiKit.queue.addDelegate(delegateConfig)
-    chai.expect(delegateResponse.safe?.toLowerCase()).to.be.equal(safeAddress.toLowerCase())
-    chai.expect(delegateResponse.delegate.toLowerCase()).to.be.equal(delegateAddress.toLowerCase())
-    chai
-      .expect(delegateResponse.delegator.toLowerCase())
-      .to.be.equal(delegatorAddress.toLowerCase())
+    chai.expect(delegateResponse.safe).to.be.equal(safeAddress)
+    chai.expect(delegateResponse.delegate).to.be.equal(delegateAddress)
+    chai.expect(delegateResponse.delegator).to.be.equal(delegatorAddress)
     chai.expect(delegateResponse.label).to.be.equal(delegateConfig.label)
     const { results: finalDelegates } = await safeApiKit.queue.getDelegates({
       safeAddress: eip3770SafeAddress,

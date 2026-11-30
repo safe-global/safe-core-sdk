@@ -28,9 +28,7 @@ describe('getTransaction', () => {
     const safeTxHash = '0x71eb4e7daac8a5461c6b946c95895c5732281de9cb9dad6efa139fc42a063229'
     const transaction = await safeApiKit.queue.getTransaction(safeTxHash)
     chai.expect(transaction.safeTxHash).to.be.equal(safeTxHash)
-    chai
-      .expect(transaction.safe.toLowerCase())
-      .to.be.eq('0xF8ef84392f7542576F6b9d1b140334144930Ac78'.toLowerCase())
+    chai.expect(transaction.safe).to.be.eq('0xF8ef84392f7542576F6b9d1b140334144930Ac78')
     chai.expect(transaction.chainId).to.be.equal('11155111')
     chai.expect(transaction.nonce).to.be.a('string')
     chai.expect(transaction.safeTxGas).to.be.a('string')

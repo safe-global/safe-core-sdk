@@ -15,7 +15,7 @@ let signer: RemoveDelegateProps['signer']
 let delegatorAddress: Address
 
 const sortByDelegate = (a: DelegateResponse, b: DelegateResponse) =>
-  a.delegate.toLowerCase() > b.delegate.toLowerCase() ? -1 : 1
+  a.delegate > b.delegate ? -1 : 1
 
 describe('getSafeDelegates', () => {
   const safeAddress = getSafe().address
@@ -89,18 +89,14 @@ describe('getSafeDelegates', () => {
       results.sort(sortByDelegate)
       chai.expect(count).to.be.eq(2)
       chai.expect(results.length).to.be.eq(2)
-      chai.expect(results[0].safe?.toLowerCase()).to.be.eq(safeAddress.toLowerCase())
-      chai
-        .expect(results[0].delegate.toLowerCase())
-        .to.be.eq(delegateConfig1.delegateAddress.toLowerCase())
-      chai.expect(results[0].delegator.toLowerCase()).to.be.eq(delegatorAddress.toLowerCase())
+      chai.expect(results[0].safe).to.be.eq(safeAddress)
+      chai.expect(results[0].delegate).to.be.eq(delegateConfig1.delegateAddress)
+      chai.expect(results[0].delegator).to.be.eq(delegatorAddress)
       chai.expect(results[0].chainId).to.be.eq(config.CHAIN_ID.toString())
       chai.expect(results[0].label).to.be.eq('Label1')
-      chai.expect(results[1].safe?.toLowerCase()).to.be.eq(safeAddress.toLowerCase())
-      chai
-        .expect(results[1].delegate.toLowerCase())
-        .to.be.eq(delegateConfig2.delegateAddress.toLowerCase())
-      chai.expect(results[1].delegator.toLowerCase()).to.be.eq(delegatorAddress.toLowerCase())
+      chai.expect(results[1].safe).to.be.eq(safeAddress)
+      chai.expect(results[1].delegate).to.be.eq(delegateConfig2.delegateAddress)
+      chai.expect(results[1].delegator).to.be.eq(delegatorAddress)
       chai.expect(results[1].label).to.be.eq('Label2')
     })
 
@@ -153,15 +149,11 @@ describe('getSafeDelegates', () => {
     const { results } = safeDelegateListResponse
     results.sort(sortByDelegate)
     chai.expect(results.length).to.be.eq(2)
-    chai
-      .expect(results[0].delegate.toLowerCase())
-      .to.be.eq('0x9cCBDE03eDd71074ea9c49e413FA9CDfF16D263B'.toLowerCase())
-    chai.expect(results[0].delegator.toLowerCase()).to.be.eq(delegatorAddress.toLowerCase())
+    chai.expect(results[0].delegate).to.be.eq('0x9cCBDE03eDd71074ea9c49e413FA9CDfF16D263B')
+    chai.expect(results[0].delegator).to.be.eq(delegatorAddress)
     chai.expect(results[0].label).to.be.eq('Label1')
-    chai
-      .expect(results[1].delegate.toLowerCase())
-      .to.be.eq('0x22d491Bde2303f2f43325b2108D26f1eAbA1e32b'.toLowerCase())
-    chai.expect(results[1].delegator.toLowerCase()).to.be.eq(delegatorAddress.toLowerCase())
+    chai.expect(results[1].delegate).to.be.eq('0x22d491Bde2303f2f43325b2108D26f1eAbA1e32b')
+    chai.expect(results[1].delegator).to.be.eq(delegatorAddress)
     chai.expect(results[1].label).to.be.eq('Label2')
     await safeApiKit.queue.removeDelegate(delegateConfig1)
     await safeApiKit.queue.removeDelegate(delegateConfig2)

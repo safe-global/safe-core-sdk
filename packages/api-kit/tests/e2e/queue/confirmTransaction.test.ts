@@ -60,7 +60,7 @@ describe('proposeTransaction', () => {
     const proposedTransaction = await safeApiKit.queue.proposeTransaction(txOptions)
     chai.expect(proposedTransaction.safeTxHash).to.eq(txHash)
     chai.expect(proposedTransaction.proposedVia).to.eq('OWNER')
-    chai.expect(proposedTransaction.proposer?.toLowerCase()).to.eq(signerAddress.toLowerCase())
+    chai.expect(proposedTransaction.proposer).to.eq(signerAddress)
     chai.expect(proposedTransaction.confirmations.length).to.eq(1)
 
     // Signer Safe signature
@@ -103,7 +103,7 @@ describe('proposeTransaction', () => {
     const addedConfirmations = await safeApiKit.queue.confirmTransaction(txHash, contractSig)
     chai.expect(addedConfirmations.length).to.eq(1)
     chai.expect(addedConfirmations[0].safeTxHash).to.eq(txHash)
-    chai.expect(addedConfirmations[0].owner.toLowerCase()).to.eq(signerSafeAddress.toLowerCase())
+    chai.expect(addedConfirmations[0].owner).to.eq(signerSafeAddress)
 
     const confirmedTransaction = await safeApiKit.queue.getTransaction(txHash)
 
@@ -112,7 +112,7 @@ describe('proposeTransaction', () => {
     // The order of the confirmations is not guaranteed
     const findConfirmation = (owner: string) =>
       confirmedTransaction.confirmations.find(
-        (confirmation) => confirmation.owner.toLowerCase() === owner.toLowerCase()
+        (confirmation) => confirmation.owner === owner
       ) as SafeMultisigConfirmationResponse
     const eoaConfirmation = findConfirmation(signerAddress)
     const contractConfirmation = findConfirmation(signerSafeAddress)

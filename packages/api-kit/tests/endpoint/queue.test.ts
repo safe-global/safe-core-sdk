@@ -7,7 +7,7 @@ import { sepolia } from 'viem/chains'
 import { createWalletClient, http, zeroAddress } from 'viem'
 import SafeApiKit, {
   AddDelegateProps,
-  GetPendingTransactionsOptions,
+  SafeChains,
   RemoveDelegateProps
 } from '@safe-global/api-kit/index'
 import * as httpRequests from '@safe-global/api-kit/utils/httpRequests'
@@ -480,7 +480,9 @@ describe('Queue service endpoints', () => {
 
     it('getPendingTransactions', async () => {
       await chai
-        .expect(safeApiKit.queue.getPendingTransactions(safeAddress, { chainId }))
+        .expect(
+          safeApiKit.queue.getPendingTransactions({ address: safeAddress, chainIds: [chainId] })
+        )
         .to.be.eventually.deep.equals(OK)
       chai.expect(fetchData).to.have.been.calledWith({
         url: `${baseUrl}/multisig-transactions/queue?safes=${safeAddress}%3A${chainId}`,
@@ -488,44 +490,37 @@ describe('Queue service endpoints', () => {
       })
     })
 
-    it('getPendingTransactions of several Safes with query params', async () => {
+    it('getPendingTransactions of several Safes and chains with query params', async () => {
       await chai
         .expect(
-          safeApiKit.queue.getPendingTransactions([eip3770SafeAddress, otherSafeAddress], {
-            nonceOrder: 'desc',
-            limit: 1,
-            offset: 1,
-            chainId
-          })
+          safeApiKit.queue.getPendingTransactions(
+            [
+              { address: safeAddress, chainIds: [1n, 137n] },
+              { address: otherSafeAddress, chainIds: [10n] }
+            ],
+            { nonceOrder: 'desc', limit: 1, offset: 1 }
+          )
         )
         .to.be.eventually.deep.equals(OK)
       chai.expect(fetchData).to.have.been.calledWith({
-        url: `${baseUrl}/multisig-transactions/queue?safes=${safeAddress}%3A${chainId}&safes=${otherSafeAddress}%3A${chainId}&nonceOrder=desc&limit=1&offset=1`,
+        url: `${baseUrl}/multisig-transactions/queue?safes=${safeAddress}%3A1%3A137&safes=${otherSafeAddress}%3A10&nonceOrder=desc&limit=1&offset=1`,
         method: 'GET'
       })
     })
 
     it('getPendingTransactions validations', async () => {
       await chai
-        .expect(safeApiKit.queue.getPendingTransactions('', { chainId }))
-        .to.be.rejectedWith('Invalid Safe address')
-      await chai
-        .expect(safeApiKit.queue.getPendingTransactions([], { chainId }))
-        .to.be.rejectedWith('Invalid Safe address')
-      await chai
-        .expect(
-          safeApiKit.queue.getPendingTransactions(
-            safeAddress,
-            {} as unknown as GetPendingTransactionsOptions
-          )
-        )
-        .to.be.rejectedWith('chainId is required')
-      await chai
-        .expect(safeApiKit.queue.getPendingTransactions({ address: safeAddress, chainIds: [] }))
-        .to.be.rejectedWith('At least one chainId is required for each Safe')
+        .expect(safeApiKit.queue.getPendingTransactions([]))
+        .to.be.rejectedWith('At least one Safe is required')
       await chai
         .expect(safeApiKit.queue.getPendingTransactions({ address: '', chainIds: [chainId] }))
         .to.be.rejectedWith('Invalid Safe address')
+      await chai
+        .expect(safeApiKit.queue.getPendingTransactions(safeAddress as unknown as SafeChains))
+        .to.be.rejectedWith('Invalid Safe address')
+      await chai
+        .expect(safeApiKit.queue.getPendingTransactions({ address: safeAddress, chainIds: [] }))
+        .to.be.rejectedWith('At least one chainId is required for each Safe')
       await chai
         .expect(
           safeApiKit.queue.getPendingTransactions({
@@ -535,39 +530,6 @@ describe('Queue service endpoints', () => {
         )
         .to.be.rejectedWith('An EIP-3770 address requires chainId')
       chai.expect(fetchData).not.to.have.been.called
-    })
-
-    it('getPendingTransactions of Safes with their own chains', async () => {
-      await chai
-        .expect(
-          safeApiKit.queue.getPendingTransactions(
-            [
-              { address: safeAddress, chainIds: [1n, 137n] },
-              { address: otherSafeAddress, chainIds: [10n] }
-            ],
-            { limit: 5 }
-          )
-        )
-        .to.be.eventually.deep.equals(OK)
-      chai.expect(fetchData).to.have.been.calledWith({
-        url: `${baseUrl}/multisig-transactions/queue?safes=${safeAddress}%3A1%3A137&safes=${otherSafeAddress}%3A10&limit=5`,
-        method: 'GET'
-      })
-    })
-
-    it('getPendingTransactions mixing addresses and Safes with their own chains', async () => {
-      await chai
-        .expect(
-          safeApiKit.queue.getPendingTransactions(
-            [safeAddress, { address: otherSafeAddress, chainIds: [10n] }],
-            { chainId }
-          )
-        )
-        .to.be.eventually.deep.equals(OK)
-      chai.expect(fetchData).to.have.been.calledWith({
-        url: `${baseUrl}/multisig-transactions/queue?safes=${safeAddress}%3A${chainId}&safes=${otherSafeAddress}%3A10`,
-        method: 'GET'
-      })
     })
 
     it('getTransactionsBatch', async () => {

@@ -131,12 +131,7 @@ export type GetSafeTransactionsOptions = {
 export type GetPendingTransactionsOptions = {
   /** Nonce sort direction (default: `asc`) */
   nonceOrder?: NonceOrder
-} & RequiredChainOptions &
-  ListOptions
-
-/** Options when every Safe carries its own `chainIds`, so the `chainId` of the request is not needed */
-export type GetPendingTransactionsOfChainsOptions = Omit<GetPendingTransactionsOptions, 'chainId'> &
-  ChainOptions
+} & ListOptions
 
 export type TransactionListResponse = ListResponse<SafeMultisigTransactionResponse>
 

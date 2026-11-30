@@ -67,7 +67,10 @@ Each client is created the first time it is used, so only the services you use n
 const apiKit = new SafeApiKit({ apiKey })
 
 const safeInfo = await apiKit.indexer.getSafeInfo(safeAddress, { chainId: 1n })
-const { results } = await apiKit.queue.getPendingTransactions(safeAddress, { chainId: 1n })
+const { results } = await apiKit.queue.getPendingTransactions({
+  address: safeAddress,
+  chainIds: [1n]
+})
 ```
 
 ### Initialize the Protocol Kit
@@ -228,11 +231,10 @@ const safeTransaction = await protocolKit.createTransaction({ transactions, opti
 We can specify the `nonce` of our Safe transaction as long as it is not lower than the current Safe nonce. If multiple transactions are created but not executed they will share the same `nonce` if no `nonce` is specified, validating the first executed transaction and invalidating all the rest. We can prevent this by taking the pending transactions of the queue into account: the next free nonce is the one after the highest pending nonce, or the current Safe nonce when nothing is pending.
 
 ```js
-const { results } = await apiKit.queue.getPendingTransactions(safeAddress, {
-  chainId,
-  nonceOrder: 'desc',
-  limit: 1
-})
+const { results } = await apiKit.queue.getPendingTransactions(
+  { address: safeAddress, chainIds: [chainId] },
+  { nonceOrder: 'desc', limit: 1 }
+)
 const nonce = results.length ? Number(results[0].nonce) + 1 : await protocolKit.getNonce()
 ```
 
@@ -268,7 +270,10 @@ The transaction is then available on the Safe Queue Service and the owners can r
 Get a list of pending transactions:
 
 ```js
-const pendingTxs = await apiKit.queue.getPendingTransactions(safeAddress, { chainId })
+const pendingTxs = await apiKit.queue.getPendingTransactions({
+  address: safeAddress,
+  chainIds: [chainId]
+})
 ```
 
 Get a specific transaction given its Safe transaction hash:

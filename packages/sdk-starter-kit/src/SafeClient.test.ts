@@ -312,8 +312,9 @@ describe('SafeClient', () => {
       const result = await safeClient.getPendingTransactions()
 
       expect(protocolKit.getAddress).toHaveBeenCalled()
-      expect(apiKit.queue.getPendingTransactions).toHaveBeenCalledWith(SAFE_ADDRESS, {
-        chainId: 1n
+      expect(apiKit.queue.getPendingTransactions).toHaveBeenCalledWith({
+        address: SAFE_ADDRESS,
+        chainIds: [1n]
       })
       expect(result).toBe(PENDING_TRANSACTIONS)
     })

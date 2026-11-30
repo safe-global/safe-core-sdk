@@ -12,7 +12,6 @@ import {
   DeleteTransactionProps,
   GetDelegatesOptions,
   GetMessagesOptions,
-  GetPendingTransactionsOfChainsOptions,
   GetPendingTransactionsOptions,
   GetSafeTransactionsOptions,
   GetTransactionsOptions,
@@ -270,53 +269,35 @@ export class QueueClient extends BaseClient {
    * and with a nonce equal or higher than the current one. `getTransactions` with `executed: false` is not
    * equivalent, it also returns the transactions replaced by another one with the same nonce.
    *
-   * The service needs the chain of every Safe. A Safe given as an address uses the `chainId` of the options;
-   * to mix chains give each Safe its own, as `{ address, chainIds }`. The request fails as a whole when a Safe
-   * doesn't exist on one of its chains.
+   * The service needs the chains of every Safe, and the request fails as a whole when a Safe doesn't exist
+   * on one of them.
    *
-   * @param safes - One or several Safes: an address, or `{ address, chainIds }`
-   * @param options - Chain of the Safes given as an address, sort and pagination
+   * @param safes - One or several Safes, each with its chains: `{ address, chainIds }`
+   * @param options - Sort and pagination
    * @returns The list of pending transactions
+   * @throws "At least one Safe is required"
    * @throws "Invalid Safe address"
-   * @throws "chainId is required"
    * @throws "At least one chainId is required for each Safe"
    */
   async getPendingTransactions(
-    safes: SafeFilter | SafeFilter[],
-    options: GetPendingTransactionsOptions
-  ): Promise<TransactionListResponse>
-  async getPendingTransactions(
     safes: SafeChains | SafeChains[],
-    options?: GetPendingTransactionsOfChainsOptions
-  ): Promise<TransactionListResponse>
-  async getPendingTransactions(
-    safes: SafeFilter | SafeFilter[],
-    { chainId, nonceOrder, limit, offset }: GetPendingTransactionsOfChainsOptions = {}
+    { nonceOrder, limit, offset }: GetPendingTransactionsOptions = {}
   ): Promise<TransactionListResponse> {
     const safeList = Array.isArray(safes) ? safes : [safes]
     if (safeList.length === 0) {
-      throw new Error('Invalid Safe address')
+      throw new Error('At least one Safe is required')
     }
     const url = new URL(`${this.baseUrl}/v1/multisig-transactions/queue`)
-    safeList.forEach((safe) => {
-      const address = typeof safe === 'string' ? safe : safe.address
+    safeList.forEach(({ address, chainIds } = {} as SafeChains) => {
       if (!address) {
         throw new Error('Invalid Safe address')
       }
-      if (typeof safe === 'string') {
-        const requestChainId = this.requireChainId(chainId)
-        url.searchParams.append(
-          'safes',
-          `${this.getAddress(address, requestChainId)}:${requestChainId}`
-        )
-        return
-      }
-      if (!safe.chainIds?.length) {
+      if (!chainIds?.length) {
         throw new Error('At least one chainId is required for each Safe')
       }
       url.searchParams.append(
         'safes',
-        [this.getAddress(address), ...safe.chainIds.map(String)].join(':')
+        [this.getAddress(address), ...chainIds.map(String)].join(':')
       )
     })
     this.addQueryParams(url, { nonceOrder, limit, offset })

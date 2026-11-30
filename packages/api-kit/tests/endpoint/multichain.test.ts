@@ -106,12 +106,13 @@ describe('Multi-chain requests', () => {
       })
     })
 
-    it('should list the pending transactions of several Safes of one chain', async () => {
-      await apiKit.queue.getPendingTransactions([safeAddress, `eth:${otherSafeAddress}`], {
-        chainId: mainnet
-      })
+    it('should list the pending transactions of Safes on several chains', async () => {
+      await apiKit.queue.getPendingTransactions([
+        { address: safeAddress, chainIds: [mainnet] },
+        { address: otherSafeAddress, chainIds: [sepolia] }
+      ])
       expect(fetchData).to.have.been.calledWith({
-        url: `${queueUrl}/multisig-transactions/queue?safes=${safeAddress}%3A1&safes=${otherSafeAddress}%3A1`,
+        url: `${queueUrl}/multisig-transactions/queue?safes=${safeAddress}%3A1&safes=${otherSafeAddress}%3A11155111`,
         method: 'GET'
       })
     })

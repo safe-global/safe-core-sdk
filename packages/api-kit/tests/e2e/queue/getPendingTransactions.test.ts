@@ -58,7 +58,7 @@ describe('getPendingTransactions', () => {
           chainIds: [config.CHAIN_ID]
         })
       )
-      .to.be.rejectedWith('An EIP-3770 address requires chainId')
+      .to.be.rejectedWith('The Safes of a list take an address without EIP-3770 prefix')
   })
 
   it('should return a maximum of 2 transactions with limit = 2', async () => {
@@ -104,8 +104,9 @@ describe('getPendingTransactions', () => {
 
   it('should merge the pending transactions of Safes on different chains', async () => {
     const mainnetSafe = { address: '0x8675B754342754A30A2AeF474D114d8460bca19b', chainIds: [1n] }
+    // Safe with a fixed list of pending transactions, so the counts don't change between the requests
     const sepoliaSafe = {
-      address: '0xF8ef84392f7542576F6b9d1b140334144930Ac78',
+      address: '0x95eF108E0dcC050c129fbBEB0456D1121c98A59c',
       chainIds: [config.CHAIN_ID]
     }
 

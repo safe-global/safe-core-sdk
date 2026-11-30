@@ -229,11 +229,21 @@ export class QueueClient extends BaseClient {
     })
   }
 
+  /** Address of a Safe listed with its own chains (`chainIds`), where an EIP-3770 prefix has no chain to be checked against */
+  #getListedSafeAddress(address: string): string {
+    if (address.includes(':')) {
+      throw new Error(
+        `The Safes of a list take an address without EIP-3770 prefix, and their chains in chainIds: ${address}`
+      )
+    }
+    return this.getAddress(address)
+  }
+
   #toSafesParam(safes: SafeFilter[]): string[] {
     return safes.map((safe) =>
       typeof safe === 'string'
-        ? this.getAddress(safe)
-        : [this.getAddress(safe.address), ...safe.chainIds.map(String)].join(':')
+        ? this.#getListedSafeAddress(safe)
+        : [this.#getListedSafeAddress(safe.address), ...safe.chainIds.map(String)].join(':')
     )
   }
 
@@ -297,7 +307,7 @@ export class QueueClient extends BaseClient {
       }
       url.searchParams.append(
         'safes',
-        [this.getAddress(address), ...chainIds.map(String)].join(':')
+        [this.#getListedSafeAddress(address), ...chainIds.map(String)].join(':')
       )
     })
     this.addQueryParams(url, { nonceOrder, limit, offset })

@@ -478,6 +478,21 @@ describe('Queue service endpoints', () => {
         .to.be.rejectedWith('At least one Safe is required')
     })
 
+    it('getTransactions with an EIP-3770 prefix', async () => {
+      const message = `The Safes of a list take an address without EIP-3770 prefix, and their chains in chainIds: ${eip3770SafeAddress}`
+      await chai
+        .expect(safeApiKit.queue.getTransactions({ safes: [eip3770SafeAddress] }))
+        .to.be.rejectedWith(message)
+      await chai
+        .expect(
+          safeApiKit.queue.getTransactions({
+            safes: [{ address: eip3770SafeAddress, chainIds: [chainId] }]
+          })
+        )
+        .to.be.rejectedWith(message)
+      chai.expect(fetchData).not.to.have.been.called
+    })
+
     it('getPendingTransactions', async () => {
       await chai
         .expect(
@@ -528,7 +543,9 @@ describe('Queue service endpoints', () => {
             chainIds: [chainId]
           })
         )
-        .to.be.rejectedWith('An EIP-3770 address requires chainId')
+        .to.be.rejectedWith(
+          `The Safes of a list take an address without EIP-3770 prefix, and their chains in chainIds: ${eip3770SafeAddress}`
+        )
       chai.expect(fetchData).not.to.have.been.called
     })
 

@@ -1,5 +1,13 @@
 # @safe-global/relay-kit
 
+## 6.1.7
+
+### Patch Changes
+
+- a2052a4: chore: add Zero (zero), ENI Network (eni-network) and Elysium (elysium) chain support and bump safe-deployments and safe-modules-deployments
+- Updated dependencies [a2052a4]
+  - @safe-global/protocol-kit@8.0.13
+
 ## 6.1.6
 
 ### Patch Changes

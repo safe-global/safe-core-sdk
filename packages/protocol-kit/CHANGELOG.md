@@ -1,5 +1,11 @@
 # @safe-global/protocol-kit
 
+## 8.0.13
+
+### Patch Changes
+
+- a2052a4: chore: add Zero (zero), ENI Network (eni-network) and Elysium (elysium) chain support and bump safe-deployments and safe-modules-deployments
+
 ## 8.0.12
 
 ### Patch Changes

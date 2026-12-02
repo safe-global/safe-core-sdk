@@ -59,7 +59,7 @@
   },
   "dependencies": {
     "@safe-global/protocol-kit": "workspace:^",
-    "@safe-global/safe-modules-deployments": "^3.0.14",
+    "@safe-global/safe-modules-deployments": "^3.0.15",
     "@safe-global/types-kit": "workspace:^",
     "semver": "^7.8.0",
     "viem": "^2.52.2"

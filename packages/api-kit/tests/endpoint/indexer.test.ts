@@ -182,6 +182,9 @@ describe('Indexer (Transaction Service) endpoints', () => {
     await chai
       .expect(safeApiKit.indexer.getTransaction('', { chainId }))
       .to.be.rejectedWith('Invalid safeTxHash')
+    await chai
+      .expect(safeApiKit.indexer.getTransaction('..', { chainId }))
+      .to.be.rejectedWith('Invalid safeTxHash')
   })
 
   it('getMultisigTransactions', async () => {
@@ -349,6 +352,9 @@ describe('Indexer (Transaction Service) endpoints', () => {
         url: `${baseUrl}/v1/safe-operations/${safeOpHash}/confirmations/?limit=2`,
         method: 'GET'
       })
+      await chai
+        .expect(safeApiKit.indexer.getSafeOperationConfirmations('..', { chainId }))
+        .to.be.rejectedWith('Invalid SafeOperation hash')
     })
 
     it('confirmSafeOperation', async () => {

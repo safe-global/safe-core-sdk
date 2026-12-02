@@ -583,6 +583,14 @@ describe('Queue service endpoints', () => {
       await chai
         .expect(safeApiKit.queue.getTransaction(''))
         .to.be.rejectedWith('Invalid safeTxHash')
+      await chai
+        .expect(safeApiKit.queue.getTransaction('..'))
+        .to.be.rejectedWith('Invalid safeTxHash')
+      await chai.expect(safeApiKit.queue.getTransaction('a/b')).to.be.eventually.deep.equals(OK)
+      chai.expect(fetchData).to.have.been.calledWith({
+        url: `${baseUrl}/multisig-transactions/a%2Fb`,
+        method: 'GET'
+      })
     })
 
     it('deleteTransaction', async () => {
@@ -798,6 +806,7 @@ describe('Queue service endpoints', () => {
         method: 'GET'
       })
       await chai.expect(safeApiKit.queue.getMessage('')).to.be.rejectedWith('Invalid messageHash')
+      await chai.expect(safeApiKit.queue.getMessage('..')).to.be.rejectedWith('Invalid messageHash')
     })
 
     it('confirmMessage', async () => {

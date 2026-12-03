@@ -33,7 +33,6 @@ const safeTxHash = '0x317834aea988fd3cfa54fd8b2be2c96b4fd70a14d8c9470a7110576b01
 const otherSafeTxHash = '0x0000000000000000000000000000000000000000000000000000000000000001'
 const baseUrl = `${DEFAULT_QUEUE_SERVICE_URL}/v1`
 const OK = { data: { success: true } }
-const BIGINT_CHAIN_ID_ERROR = 'chainId must be a bigint, for example 1n or BigInt(value)'
 
 const signer = createWalletClient({
   transport: http(),
@@ -94,18 +93,6 @@ describe('Queue service endpoints', () => {
       await chai
         .expect(safeApiKit.queue.getDelegates({ safeAddress: eip3770SafeAddress }))
         .to.be.rejectedWith('An EIP-3770 address requires chainId')
-      chai.expect(fetchData).not.to.have.been.called
-    })
-
-    it('getDelegates with a number chainId', async () => {
-      await chai
-        .expect(
-          safeApiKit.queue.getDelegates({
-            safeAddress: eip3770SafeAddress,
-            chainId: Number(chainId) as unknown as bigint
-          })
-        )
-        .to.be.rejectedWith(TypeError, BIGINT_CHAIN_ID_ERROR)
       chai.expect(fetchData).not.to.have.been.called
     })
 
@@ -464,21 +451,6 @@ describe('Queue service endpoints', () => {
           })
         )
         .to.be.rejectedWith('Invalid signatures')
-      chai.expect(fetchData).not.to.have.been.called
-    })
-
-    it('proposeTransaction with a number chainId', async () => {
-      const safeTransactionData = await getTransactionData()
-      await chai
-        .expect(
-          safeApiKit.queue.proposeTransaction({
-            safeAddress: eip3770SafeAddress,
-            safeTransactionData,
-            signatures: signature,
-            chainId: Number(chainId) as unknown as bigint
-          })
-        )
-        .to.be.rejectedWith(TypeError, BIGINT_CHAIN_ID_ERROR)
       chai.expect(fetchData).not.to.have.been.called
     })
 

@@ -37,7 +37,7 @@ import {
 } from '@safe-global/api-kit/types/indexerServiceTypes'
 import { ListOptions, RequiredChainOptions } from '@safe-global/api-kit/types/common'
 import { getTransactionServiceUrl } from '@safe-global/api-kit/utils/config'
-import { assertBigintChainId, BaseClient, ServiceClientConfig } from './BaseClient'
+import { BaseClient, ServiceClientConfig } from './BaseClient'
 
 export type IndexerUrl = {
   chainId: bigint
@@ -48,6 +48,13 @@ export type IndexerUrl = {
 export type IndexerClientConfig = Omit<ServiceClientConfig, 'baseUrl'> & {
   /** Custom service URLs. The chains without one use the Safe hosted service */
   urls?: IndexerUrl[]
+}
+
+/** Throws when a value given as chainId is not a `bigint`, such as a number or a string read from JSON */
+function assertBigintChainId(chainId: unknown, name = 'chainId'): asserts chainId is bigint {
+  if (typeof chainId !== 'bigint') {
+    throw new TypeError(`${name} must be a bigint, for example 1n or BigInt(value)`)
+  }
 }
 
 /**
@@ -81,8 +88,9 @@ export class IndexerClient extends BaseClient {
     this.#urls = new Map(urls.map(({ chainId, url }) => [chainId, url]))
   }
 
-  #getBaseUrl(chainId: bigint): string {
-    const requestChainId = this.requireChainId(chainId)
+  #getBaseUrl(requestChainId: bigint): string {
+    // A number would miss its `indexerUrls` entry and reach the Safe hosted service
+    assertBigintChainId(requestChainId)
     const customUrl = this.#urls.get(requestChainId)
     if (customUrl) {
       return customUrl
@@ -549,7 +557,7 @@ export class IndexerClient extends BaseClient {
       userOperation,
       chainId
     } = addSafeOperationProps
-    this.requireChainId(chainId)
+    assertBigintChainId(chainId)
     if (!safeAddressProp) {
       throw new Error('Safe address must not be empty')
     }

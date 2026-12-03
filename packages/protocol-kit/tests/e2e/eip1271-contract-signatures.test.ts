@@ -340,7 +340,7 @@ describe('The EIP1271 implementation', () => {
       const serviceTransaction: SafeMultisigTransactionResponse = {
         safeTxHash: '',
         chainId: '1',
-        safe: signerSafeAddress1_1,
+        safe: safeAddress,
         nonce: nonce.toString(),
         proposer: '0x',
         proposedVia: 'OWNER',

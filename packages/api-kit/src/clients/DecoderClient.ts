@@ -40,6 +40,7 @@ export class DecoderClient extends BaseClient {
     to?: string,
     { chainId }: ChainOptions = {}
   ): Promise<DecodeDataResponse> {
+    this.checkOptionalChainId(chainId)
     if (data === '') {
       throw new Error('Invalid data')
     }

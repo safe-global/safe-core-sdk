@@ -37,7 +37,7 @@ import {
 } from '@safe-global/api-kit/types/indexerServiceTypes'
 import { ListOptions, RequiredChainOptions } from '@safe-global/api-kit/types/common'
 import { getTransactionServiceUrl } from '@safe-global/api-kit/utils/config'
-import { BaseClient, ServiceClientConfig } from './BaseClient'
+import { assertBigintChainId, BaseClient, ServiceClientConfig } from './BaseClient'
 
 export type IndexerUrl = {
   chainId: bigint
@@ -59,11 +59,7 @@ export type IndexerClientConfig = Omit<ServiceClientConfig, 'baseUrl'> & {
 export function validateIndexerUrls(urls: IndexerUrl[]): void {
   const chainIds = new Set<bigint>()
   urls.forEach(({ chainId }, index) => {
-    if (typeof chainId !== 'bigint') {
-      throw new TypeError(
-        `indexerUrls[${index}].chainId must be a bigint, for example 1n or BigInt(value)`
-      )
-    }
+    assertBigintChainId(chainId, `indexerUrls[${index}].chainId`)
     if (chainIds.has(chainId)) {
       throw new Error(`indexerUrls has more than one URL for chainId ${chainId}`)
     }
@@ -85,7 +81,8 @@ export class IndexerClient extends BaseClient {
     this.#urls = new Map(urls.map(({ chainId, url }) => [chainId, url]))
   }
 
-  #getBaseUrl(requestChainId: bigint): string {
+  #getBaseUrl(chainId: bigint): string {
+    const requestChainId = this.requireChainId(chainId)
     const customUrl = this.#urls.get(requestChainId)
     if (customUrl) {
       return customUrl
@@ -552,6 +549,7 @@ export class IndexerClient extends BaseClient {
       userOperation,
       chainId
     } = addSafeOperationProps
+    this.requireChainId(chainId)
     if (!safeAddressProp) {
       throw new Error('Safe address must not be empty')
     }

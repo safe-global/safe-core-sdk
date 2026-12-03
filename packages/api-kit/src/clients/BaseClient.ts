@@ -14,6 +14,13 @@ export type QueryParams = Record<string, string | number | boolean | bigint | un
 
 const hasEip3770Prefix = (fullAddress: string): boolean => fullAddress.includes(':')
 
+/** Throws when a value given as chainId is not a `bigint`, such as a number or a string read from JSON */
+export function assertBigintChainId(chainId: unknown, name = 'chainId'): asserts chainId is bigint {
+  if (typeof chainId !== 'bigint') {
+    throw new TypeError(`${name} must be a bigint, for example 1n or BigInt(value)`)
+  }
+}
+
 /**
  * Shared plumbing of the service clients: HTTP requests, EIP-3770 addresses and query parameters.
  */
@@ -31,12 +38,20 @@ export abstract class BaseClient {
     return sendRequest(request, isSafeHostedUrl(request.url) ? this.apiKey : undefined)
   }
 
-  /** Runtime guard for JavaScript callers: the types already require the `chainId` */
+  /** Runtime guard for JavaScript callers: the types already require a `bigint` `chainId` */
   protected requireChainId(chainId?: bigint): bigint {
     if (chainId === undefined) {
       throw new Error('chainId is required')
     }
+    assertBigintChainId(chainId)
     return chainId
+  }
+
+  /** Runtime guard for JavaScript callers: an optional `chainId`, when given, must be a `bigint` */
+  protected checkOptionalChainId(chainId?: bigint): void {
+    if (chainId !== undefined) {
+      assertBigintChainId(chainId)
+    }
   }
 
   /**
@@ -45,6 +60,7 @@ export abstract class BaseClient {
    */
   protected getEip3770Address(fullAddress: string, chainId?: bigint): Eip3770Address {
     if (chainId !== undefined) {
+      assertBigintChainId(chainId)
       return validateEip3770Address(fullAddress, chainId)
     }
     if (hasEip3770Prefix(fullAddress)) {

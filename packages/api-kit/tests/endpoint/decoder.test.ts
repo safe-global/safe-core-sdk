@@ -17,6 +17,7 @@ const eip3770ContractAddress = `${config.EIP_3770_PREFIX}:${contractAddress}`
 const data = '0x610b592500000000000000000000000090F8bf6A479f320ead074411a4B0e7944Ea8c9C1'
 const baseUrl = `${DEFAULT_DECODER_SERVICE_URL}/v1`
 const OK = { data: { success: true } }
+const BIGINT_CHAIN_ID_ERROR = 'chainId must be a bigint, for example 1n or BigInt(value)'
 
 let safeApiKit: SafeApiKit
 
@@ -65,6 +66,19 @@ describe('Decoder service endpoints', () => {
     await chai
       .expect(safeApiKit.decoder.decodeData(data, eip3770ContractAddress))
       .to.be.rejectedWith('An EIP-3770 address requires chainId')
+    chai.expect(fetchData).not.to.have.been.called
+  })
+
+  it('decodeData with a number chainId', async () => {
+    const numberChainId = Number(chainId) as unknown as bigint
+    await chai
+      .expect(safeApiKit.decoder.decodeData(data, undefined, { chainId: numberChainId }))
+      .to.be.rejectedWith(TypeError, BIGINT_CHAIN_ID_ERROR)
+    await chai
+      .expect(
+        safeApiKit.decoder.decodeData(data, eip3770ContractAddress, { chainId: numberChainId })
+      )
+      .to.be.rejectedWith(TypeError, BIGINT_CHAIN_ID_ERROR)
     chai.expect(fetchData).not.to.have.been.called
   })
 

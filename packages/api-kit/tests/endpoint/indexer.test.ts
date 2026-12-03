@@ -25,6 +25,7 @@ const eip3770TokenAddress = `${config.EIP_3770_PREFIX}:${tokenAddress}`
 const safeOpHash = '0x8b1840745ec0a6288e868c6e285dadcfebd49e846d307610a9ccd97f445ace93'
 const baseUrl = getTransactionServiceUrl(chainId)
 const OK = { data: { success: true } }
+const BIGINT_CHAIN_ID_ERROR = 'chainId must be a bigint, for example 1n or BigInt(value)'
 // FIXME the singleton hack makes that the property is always added by the IndexerClient.
 // Remove when it is correctly returned by the service.
 const OK_WITH_SINGLETON = { ...OK, singleton: undefined }
@@ -376,5 +377,18 @@ describe('Indexer (Transaction Service) endpoints', () => {
     chai
       .expect(fetchData)
       .to.have.been.calledWith({ url: `${indexerServiceUrl}/v1/about`, method: 'GET' })
+  })
+
+  it('rejects a number chainId instead of missing the indexerUrls entry of the chain', async () => {
+    const indexerServiceUrl = 'http://my-custom-tx-service.com/api'
+    const apiKit = new SafeApiKit({ indexerUrls: [{ chainId, url: indexerServiceUrl }] })
+    const numberChainId = Number(chainId) as unknown as bigint
+    await chai
+      .expect(apiKit.indexer.getServiceInfo({ chainId: numberChainId }))
+      .to.be.rejectedWith(TypeError, BIGINT_CHAIN_ID_ERROR)
+    await chai
+      .expect(apiKit.indexer.getSafeInfo(eip3770SafeAddress, { chainId: numberChainId }))
+      .to.be.rejectedWith(TypeError, BIGINT_CHAIN_ID_ERROR)
+    chai.expect(fetchData).not.to.have.been.called
   })
 })

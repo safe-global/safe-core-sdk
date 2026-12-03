@@ -76,6 +76,7 @@ export class QueueClient extends BaseClient {
     limit,
     offset
   }: GetDelegatesOptions): Promise<DelegateListResponse> {
+    this.checkOptionalChainId(chainId)
     if (!safeAddress && !delegateAddress && !delegatorAddress) {
       throw new Error(
         'At least one of safeAddress, delegateAddress or delegatorAddress is required'
@@ -401,6 +402,7 @@ export class QueueClient extends BaseClient {
     safeAddress: string,
     { executed, nonceOrder, chainId, limit, offset }: GetSafeTransactionsOptions = {}
   ): Promise<TransactionListResponse> {
+    this.checkOptionalChainId(chainId)
     if (safeAddress === '') {
       throw new Error('Invalid Safe address')
     }
@@ -495,6 +497,7 @@ export class QueueClient extends BaseClient {
     safeAddress: string,
     { chainId, limit, offset }: GetMessagesOptions = {}
   ): Promise<MessageListResponse> {
+    this.checkOptionalChainId(chainId)
     const safe = this.#getSafeAddress(safeAddress, chainId)
     const url = new URL(`${this.baseUrl}/v1/safes/${safe}/messages`)
     this.addQueryParams(url, {

@@ -80,9 +80,6 @@ function resolveServiceUrl(
  *
  * The `indexerUrls` chains are checked when the kit is created. Each client is created the first time it is used
  * and only then checks its URL and `apiKey`, so a service that is not configured does not prevent using the others.
- *
- * @throws "indexerUrls[i].chainId must be a bigint, for example 1n or BigInt(value)"
- * @throws "indexerUrls has more than one URL for chainId {chainId}"
  */
 class SafeApiKit {
   readonly #config: SafeApiKitConfig
@@ -91,6 +88,11 @@ class SafeApiKit {
   readonly #indexerUrls: IndexerUrl[]
   #decoder?: DecoderClient
 
+  /**
+   * @param config - The service URLs and the `apiKey` of the Safe hosted services
+   * @throws "indexerUrls[i].chainId must be a bigint, for example 1n or BigInt(value)"
+   * @throws "indexerUrls has more than one URL for chainId {chainId}"
+   */
   constructor(config: SafeApiKitConfig = {}) {
     const { indexerUrls = [] } = config
     validateIndexerUrls(indexerUrls)

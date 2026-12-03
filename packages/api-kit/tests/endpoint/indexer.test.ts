@@ -342,6 +342,34 @@ describe('Indexer (Transaction Service) endpoints', () => {
       })
     })
 
+    it('addSafeOperation with a number chainId', async () => {
+      const userOperation: UserOperation = {
+        sender: safeAddress,
+        nonce: '0',
+        initCode: '0x',
+        callData: '0x',
+        callGasLimit: 0n,
+        verificationGasLimit: 0n,
+        preVerificationGas: 0n,
+        maxFeePerGas: 0n,
+        maxPriorityFeePerGas: 0n,
+        paymasterAndData: '0x',
+        signature: '0xsignature'
+      }
+      await chai
+        .expect(
+          safeApiKit.indexer.addSafeOperation({
+            entryPoint: randomAddress,
+            moduleAddress: randomAddress,
+            safeAddress: eip3770SafeAddress,
+            userOperation,
+            chainId: Number(chainId) as unknown as bigint
+          })
+        )
+        .to.be.rejectedWith(TypeError, BIGINT_CHAIN_ID_ERROR)
+      chai.expect(fetchData).not.to.have.been.called
+    })
+
     it('getSafeOperationConfirmations', async () => {
       await chai
         .expect(safeApiKit.indexer.getSafeOperationConfirmations(safeOpHash, { limit: 2, chainId }))

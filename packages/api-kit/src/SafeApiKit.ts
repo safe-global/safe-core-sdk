@@ -1,5 +1,5 @@
 import { DecoderClient } from './clients/DecoderClient'
-import { IndexerClient, IndexerUrl, IndexerUrlConfig } from './clients/IndexerClient'
+import { IndexerClient, IndexerUrl, validateIndexerUrls } from './clients/IndexerClient'
 import { QueueClient } from './clients/QueueClient'
 import {
   DEFAULT_DECODER_SERVICE_URL,
@@ -13,9 +13,10 @@ export interface SafeApiKitConfig {
   /**
    * indexerUrls - Safe Transaction Service URL of some chains, used by `indexer`, including the `/api` path
    * (e.g. `[{ chainId: 11155111n, url: 'https://my-indexer.example.com/api' }]`).
+   * Each `chainId` is a `bigint`: convert a value read from JSON or an environment variable with `BigInt(value)`.
    * The chains without one use the Safe hosted service.
    */
-  indexerUrls?: IndexerUrlConfig[]
+  indexerUrls?: IndexerUrl[]
   /**
    * queueServiceUrl - Safe Queue Service URL, used by `queue`, including the `/api` path
    * (e.g. `https://api.safe.global/queue/api`). The service is multi-chain, so the same URL works for every chain.
@@ -77,18 +78,27 @@ function resolveServiceUrl(
  * - `indexer`: Safe Transaction Service, the data indexed from the chain and the ERC-4337 SafeOperations
  * - `decoder`: Safe Decoder Service, transaction data decoding
  *
- * Each client is created the first time it is used and only checks its own configuration,
- * so a service that is not configured does not prevent using the others.
+ * The `indexerUrls` chains are checked when the kit is created. Each client is created the first time it is used
+ * and only then checks its URL and `apiKey`, so a service that is not configured does not prevent using the others.
+ *
+ * @throws "indexerUrls[i].chainId must be a bigint, for example 1n or BigInt(value)"
+ * @throws "indexerUrls has more than one URL for chainId {chainId}"
  */
 class SafeApiKit {
   readonly #config: SafeApiKitConfig
   #queue?: QueueClient
   #indexer?: IndexerClient
-  #indexerUrls?: IndexerUrl[]
+  readonly #indexerUrls: IndexerUrl[]
   #decoder?: DecoderClient
 
   constructor(config: SafeApiKitConfig = {}) {
+    const { indexerUrls = [] } = config
+    validateIndexerUrls(indexerUrls)
     this.#config = config
+    this.#indexerUrls = indexerUrls.map(({ chainId, url }) => ({
+      chainId,
+      url: trimTrailingSlashes(url)
+    }))
   }
 
   /** Safe Queue Service client */
@@ -130,19 +140,7 @@ class SafeApiKit {
   }
 
   #getCustomIndexerUrls(): IndexerUrl[] {
-    if (!this.#indexerUrls) {
-      const { indexerUrls = [], apiKey } = this.#config
-      const chainIds = new Set<bigint>()
-      this.#indexerUrls = indexerUrls.map(({ chainId: rawChainId, url }) => {
-        const chainId = BigInt(rawChainId)
-        if (chainIds.has(chainId)) {
-          throw new Error(`indexerUrls has more than one URL for chainId ${chainId}`)
-        }
-        chainIds.add(chainId)
-        checkHostedApiKey(url, apiKey)
-        return { chainId, url: trimTrailingSlashes(url) }
-      })
-    }
+    this.#indexerUrls.forEach(({ url }) => checkHostedApiKey(url, this.#config.apiKey))
     return this.#indexerUrls.map((indexerUrl) => ({ ...indexerUrl }))
   }
 

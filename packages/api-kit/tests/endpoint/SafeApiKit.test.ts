@@ -69,39 +69,54 @@ describe('SafeApiKit', () => {
   })
 
   describe('indexerUrls', () => {
+    const otherUrl = 'https://other.example.com/api'
+
     it('should reject several URLs for the same chain', () => {
-      const apiKit = new SafeApiKit({
-        indexerUrls: [
-          { chainId, url: indexerUrl },
-          { chainId, url: 'https://other.example.com/api' }
-        ]
-      })
-      expect(() => apiKit.indexer).to.throw(
-        `indexerUrls has more than one URL for chainId ${chainId}`
-      )
+      expect(
+        () =>
+          new SafeApiKit({
+            indexerUrls: [
+              { chainId, url: indexerUrl },
+              { chainId, url: otherUrl }
+            ]
+          })
+      ).to.throw(`indexerUrls has more than one URL for chainId ${chainId}`)
     })
 
-    it('should accept a number or a string chainId, as in a JSON config', () => {
-      const apiKit = new SafeApiKit({
-        indexerUrls: [
-          { chainId: Number(chainId), url: indexerUrl },
-          { chainId: '1', url: 'https://other.example.com/api' }
-        ]
+    const invalidChainIds: unknown[] = [1, '1', '', 'abc', 1.5]
+    invalidChainIds.forEach((invalidChainId) => {
+      it(`should reject a ${typeof invalidChainId} chainId (${JSON.stringify(invalidChainId)})`, () => {
+        expect(
+          () =>
+            new SafeApiKit({
+              indexerUrls: [
+                { chainId, url: indexerUrl },
+                { chainId: invalidChainId as bigint, url: otherUrl }
+              ]
+            })
+        ).to.throw(
+          TypeError,
+          'indexerUrls[1].chainId must be a bigint, for example 1n or BigInt(value)'
+        )
       })
-      expect(apiKit.getIndexerUrls()).to.deep.equal([
-        { chainId, url: indexerUrl },
-        { chainId: 1n, url: 'https://other.example.com/api' }
-      ])
     })
 
-    it('should reject the same chain as a number and as a bigint', () => {
-      const apiKit = new SafeApiKit({
-        indexerUrls: [
-          { chainId, url: indexerUrl },
-          { chainId: Number(chainId), url: 'https://other.example.com/api' }
-        ]
-      })
-      expect(() => apiKit.indexer).to.throw('more than one URL')
+    it('should reject a number chainId when the IndexerClient is created directly', () => {
+      expect(
+        () => new IndexerClient({ urls: [{ chainId: 1 as unknown as bigint, url: indexerUrl }] })
+      ).to.throw(TypeError, 'indexerUrls[0].chainId must be a bigint')
+    })
+
+    it('should reject several URLs for the same chain when the IndexerClient is created directly', () => {
+      expect(
+        () =>
+          new IndexerClient({
+            urls: [
+              { chainId, url: indexerUrl },
+              { chainId, url: otherUrl }
+            ]
+          })
+      ).to.throw(`indexerUrls has more than one URL for chainId ${chainId}`)
     })
   })
 
@@ -127,16 +142,6 @@ describe('SafeApiKit', () => {
       const apiKit = new SafeApiKit({ indexerUrls: [{ chainId, url: indexerUrl }] })
       apiKit.getIndexerUrls()[0].url = 'https://changed.example.com/api'
       expect(apiKit.getIndexerUrls()[0].url).to.equal(indexerUrl)
-    })
-
-    it('should reject several URLs for the same chain', () => {
-      const apiKit = new SafeApiKit({
-        indexerUrls: [
-          { chainId, url: indexerUrl },
-          { chainId, url: 'https://other.example.com/api' }
-        ]
-      })
-      expect(() => apiKit.getIndexerUrls()).to.throw('more than one URL')
     })
   })
 

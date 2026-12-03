@@ -45,13 +45,30 @@ export type IndexerUrl = {
   url: string
 }
 
-export type IndexerUrlConfig = Omit<IndexerUrl, 'chainId'> & {
-  chainId: bigint | number | string
-}
-
 export type IndexerClientConfig = Omit<ServiceClientConfig, 'baseUrl'> & {
   /** Custom service URLs. The chains without one use the Safe hosted service */
-  urls?: IndexerUrlConfig[]
+  urls?: IndexerUrl[]
+}
+
+/**
+ * Checks that every `chainId` is a `bigint` and that no chain has more than one URL.
+ *
+ * @throws "indexerUrls[i].chainId must be a bigint, for example 1n or BigInt(value)"
+ * @throws "indexerUrls has more than one URL for chainId {chainId}"
+ */
+export function validateIndexerUrls(urls: IndexerUrl[]): void {
+  const chainIds = new Set<bigint>()
+  urls.forEach(({ chainId }, index) => {
+    if (typeof chainId !== 'bigint') {
+      throw new TypeError(
+        `indexerUrls[${index}].chainId must be a bigint, for example 1n or BigInt(value)`
+      )
+    }
+    if (chainIds.has(chainId)) {
+      throw new Error(`indexerUrls has more than one URL for chainId ${chainId}`)
+    }
+    chainIds.add(chainId)
+  })
 }
 
 /**
@@ -64,7 +81,8 @@ export class IndexerClient extends BaseClient {
 
   constructor({ urls = [], apiKey }: IndexerClientConfig) {
     super({ baseUrl: '', apiKey })
-    this.#urls = new Map(urls.map(({ chainId, url }) => [BigInt(chainId), url]))
+    validateIndexerUrls(urls)
+    this.#urls = new Map(urls.map(({ chainId, url }) => [chainId, url]))
   }
 
   #getBaseUrl(requestChainId: bigint): string {

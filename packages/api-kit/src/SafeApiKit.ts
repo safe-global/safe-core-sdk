@@ -13,7 +13,6 @@ export interface SafeApiKitConfig {
   /**
    * indexerUrls - Safe Transaction Service URL of some chains, used by `indexer`, including the `/api` path
    * (e.g. `[{ chainId: 11155111n, url: 'https://my-indexer.example.com/api' }]`).
-   * Each `chainId` is a `bigint`: convert a value read from JSON or an environment variable with `BigInt(value)`.
    * The chains without one use the Safe hosted service.
    */
   indexerUrls?: IndexerUrl[]

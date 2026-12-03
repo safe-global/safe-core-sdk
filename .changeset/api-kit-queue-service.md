@@ -22,7 +22,7 @@ await apiKit.queue.proposeTransaction({ safeAddress, safeTransactionData, signat
 await apiKit.indexer.getSafeInfo(safeAddress, { chainId: 1n })
 ```
 
-The chain of a request is the `chainId` passed to the method, a `bigint`: a number or a string throws a `TypeError`. An EIP-3770 prefix in an address (`eth:0x…`) is only accepted together with `chainId`, and must match it; without `chainId` the addresses are plain.
+The chain of a request is the `chainId` passed to the method. An EIP-3770 prefix in an address (`eth:0x…`) is only accepted together with `chainId`, and must match it; without `chainId` the addresses are plain.
 
 The Queue Service and the Decoder Service are new dependencies. Proposals, confirmations, messages and delegates went to the Transaction Service and now go to the Queue Service, `decodeData` goes to the Decoder Service. A self-hosted Transaction Service alone only serves `apiKit.indexer`. `apiKit.queue` and `apiKit.decoder` need the `apiKey` of the Safe hosted services or a self-hosted service in `queueServiceUrl` and `decoderServiceUrl`, and throw when accessed otherwise.
 

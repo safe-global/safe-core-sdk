@@ -143,6 +143,8 @@ await apiKit.indexer.getSafeInfo(safeAddress, { chainId: 1n }) // Safe hosted se
 const indexerUrls = apiKit.getIndexerUrls()
 ```
 
+Each `indexerUrls` `chainId` is a `bigint`, like the `chainId` of every method. Convert a value read from JSON or an environment variable with `BigInt(value)`: `new SafeApiKit()` throws a `TypeError` for a number or a string.
+
 ## Need Help or Have Questions?
 
 If you have any doubts, questions, or need assistance, feel free to reach out! [Here you will find how to get support.](https://github.com/safe-global/safe-core-sdk/tree/main/SUPPORT.md)

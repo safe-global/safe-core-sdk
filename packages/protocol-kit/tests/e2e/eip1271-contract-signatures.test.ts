@@ -5,7 +5,12 @@ import {
   getSafeWithOwners,
   itif
 } from '@safe-global/testing-kit'
-import { SafeTransactionDataPartial, SigningMethod } from '@safe-global/types-kit'
+import {
+  OperationType,
+  SafeMultisigTransactionResponse,
+  SafeTransactionDataPartial,
+  SigningMethod
+} from '@safe-global/types-kit'
 import chai from 'chai'
 import chaiAsPromised from 'chai-as-promised'
 import { getEip1193Provider } from './utils/setupProvider'
@@ -294,6 +299,116 @@ describe('The EIP1271 implementation', () => {
         chai.expect(
           await protocolKit.isValidSignature(hashSafeMessage(MESSAGE), message.encodedSignatures())
         ).to.be.true
+      }
+    )
+
+    const signServiceAndLocalTransactions = async (
+      serviceData: string | null,
+      localData: string
+    ) => {
+      const { safeAddress, accounts, signerSafeAddress1_1, contractNetworks, provider } =
+        await setupTests()
+      const [, account2, account3] = accounts
+
+      const protocolKit = await Safe.init({
+        provider,
+        signer: account3.address,
+        safeAddress: signerSafeAddress1_1,
+        contractNetworks
+      })
+
+      const nonce = 7
+      const tx = await protocolKit.createTransaction({
+        transactions: [
+          {
+            to: account2.address,
+            value: '500000000000000000',
+            data: localData,
+            operation: OperationType.Call
+          }
+        ],
+        options: {
+          safeTxGas: '666',
+          baseGas: '111',
+          gasPrice: '222',
+          gasToken: '0x3333333333333333333333333333333333333333',
+          refundReceiver: '0x4444444444444444444444444444444444444444',
+          nonce
+        }
+      })
+
+      const serviceTransaction: SafeMultisigTransactionResponse = {
+        safeTxHash: '',
+        chainId: '1',
+        safe: safeAddress,
+        nonce: nonce.toString(),
+        proposer: '0x',
+        proposedVia: 'OWNER',
+        proposedBy: null,
+        to: account2.address,
+        value: '500000000000000000',
+        data: serviceData,
+        operation: OperationType.Call,
+        safeTxGas: '666',
+        baseGas: '111',
+        gasPrice: '222',
+        gasToken: '0x3333333333333333333333333333333333333333',
+        refundReceiver: '0x4444444444444444444444444444444444444444',
+        failed: null,
+        notes: null,
+        originName: null,
+        originUrl: null,
+        txHash: null,
+        executor: null,
+        created: '',
+        modified: '',
+        confirmations: []
+      }
+
+      const signedServiceTx = await protocolKit.signTransaction(
+        serviceTransaction,
+        SigningMethod.SAFE_SIGNATURE,
+        safeAddress
+      )
+      const signedLocalTx = await protocolKit.signTransaction(
+        tx,
+        SigningMethod.SAFE_SIGNATURE,
+        safeAddress
+      )
+
+      const signerAddress = account3.address.toLowerCase()
+      return {
+        serviceSignature: signedServiceTx.signatures.get(signerAddress)?.data,
+        localSignature: signedLocalTx.signatures.get(signerAddress)?.data
+      }
+    }
+
+    itif(safeVersionDeployed >= '1.3.0')(
+      'should produce the same Safe signature for a service transaction with calldata as for the equivalent Safe transaction',
+      async () => {
+        const data =
+          '0xa9059cbb0000000000000000000000004444444444444444444444444444444444444444000000000000000000000000000000000000000000000000000000000000002a'
+
+        const { serviceSignature, localSignature } = await signServiceAndLocalTransactions(
+          data,
+          data
+        )
+
+        chai.expect(localSignature).to.be.a('string')
+        chai.expect(serviceSignature).to.be.eq(localSignature)
+      }
+    )
+
+    itif(safeVersionDeployed >= '1.3.0')(
+      'should produce the same Safe signature for a service transaction without data as for the equivalent Safe transaction',
+      async () => {
+        const { serviceSignature, localSignature } = await signServiceAndLocalTransactions(
+          null,
+          '0x'
+        )
+
+        chai.expect(localSignature).to.be.a('string')
+        chai.expect(serviceSignature).to.be.eq(localSignature)
       }
     )
   })

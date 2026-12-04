@@ -39,11 +39,11 @@ The Queue Service and the Decoder Service are new dependencies. Proposals, confi
 Configuration:
 
 - The `chainId` of the config is removed.
-- `indexerUrls: [{ chainId, url }]` replaces `txServiceUrl`. It sets the Transaction Service URL of some chains, for example self-hosted services; the other chains use the Safe hosted service, which requires the `apiKey`. More than one URL for the same chain throws. The `chainId` is typed `bigint | number | string` (`IndexerUrlConfig`), so a JSON config works as it is. `getIndexerUrls()` always returns it as a `bigint` (`IndexerUrl`).
+- `indexerUrls: [{ chainId, url }]` replaces `txServiceUrl`. It sets the Transaction Service URL of some chains, for example self-hosted services; the other chains use the Safe hosted service, which requires the `apiKey`. Each `chainId` is a `bigint`: convert a value read from JSON or an environment variable with `BigInt(value)`. `new SafeApiKit()` throws when a `chainId` is not a `bigint` or a chain has more than one URL.
 - The `apiKey` is only sent to the Safe hosted services. A custom URL in `indexerUrls`, `queueServiceUrl` or `decoderServiceUrl` never receives it.
 - `apiKit.getIndexerUrls()` returns the Transaction Service URL of every chain the indexer can be used with: the `indexerUrls` entries and, with an `apiKey`, the Safe hosted service of the other chains.
 - Like the Transaction Service URLs, the new `queueServiceUrl` and `decoderServiceUrl` include the `/api` path and default to the Safe hosted services, which require the `apiKey`.
-- Each client is created the first time it is used and only checks its own service, so `new SafeApiKit()` no longer throws. A missing API key or service URL throws when `apiKit.queue` or `apiKit.decoder` is accessed, or when `apiKit.indexer` sends a request for a chain without a configured service; the other clients keep working.
+- Each client is created the first time it is used and only checks its own service, so `new SafeApiKit()` no longer throws for a service that is not configured. A missing API key or service URL throws when `apiKit.queue` or `apiKit.decoder` is accessed, or when `apiKit.indexer` sends a request for a chain without a configured service; the other clients keep working.
 
 Other breaking changes:
 

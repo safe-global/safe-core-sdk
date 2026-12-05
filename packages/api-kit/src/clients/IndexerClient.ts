@@ -350,7 +350,7 @@ export class IndexerClient extends BaseClient {
       throw new Error('Invalid safeTxHash')
     }
     return this.api({
-      url: `${this.#getBaseUrl(chainId)}/v2/multisig-transactions/${safeTxHash}/`,
+      url: `${this.#getBaseUrl(chainId)}/v2/multisig-transactions/${this.encodePathSegment(safeTxHash, 'safeTxHash')}/`,
       method: HttpMethod.Get
     })
   }
@@ -515,7 +515,7 @@ export class IndexerClient extends BaseClient {
       throw new Error('SafeOperation hash must not be empty')
     }
     return this.api({
-      url: `${this.#getBaseUrl(chainId)}/v1/safe-operations/${safeOperationHash}/`,
+      url: `${this.#getBaseUrl(chainId)}/v1/safe-operations/${this.encodePathSegment(safeOperationHash, 'SafeOperation hash')}/`,
       method: HttpMethod.Get
     })
   }
@@ -621,7 +621,7 @@ export class IndexerClient extends BaseClient {
       throw new Error('Invalid SafeOperation hash')
     }
     const url = new URL(
-      `${this.#getBaseUrl(chainId)}/v1/safe-operations/${safeOperationHash}/confirmations/`
+      `${this.#getBaseUrl(chainId)}/v1/safe-operations/${this.encodePathSegment(safeOperationHash, 'SafeOperation hash')}/confirmations/`
     )
     this.addQueryParams(url, { limit, offset })
 
@@ -654,7 +654,7 @@ export class IndexerClient extends BaseClient {
       throw new Error('Invalid signature')
     }
     return this.api({
-      url: `${this.#getBaseUrl(chainId)}/v1/safe-operations/${safeOperationHash}/confirmations/`,
+      url: `${this.#getBaseUrl(chainId)}/v1/safe-operations/${this.encodePathSegment(safeOperationHash, 'SafeOperation hash')}/confirmations/`,
       method: HttpMethod.Post,
       body: { signature }
     })

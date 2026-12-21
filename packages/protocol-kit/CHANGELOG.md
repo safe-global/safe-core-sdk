@@ -1,5 +1,23 @@
 # @safe-global/protocol-kit
 
+## 9.0.0
+
+### Major Changes
+
+- 00ab028: Drop support for Node.js 20, which reached end-of-life and does not receive the October 2026 security fixes. Every package now declares `engines: { node: ">=22.0.0" }`; consumers on Node < 22 will see install warnings (or hard failures under `engine-strict`). The SDK is developed on Node 22 and tested in CI on Node 24. There are no API or runtime behaviour changes; this release only raises the supported Node.js floor.
+- 472afb2: `toSafeTransactionType`, `signTransaction`, `executeTransaction` and `isValidTransaction` accept the `SafeMultisigTransactionResponse` returned by the Safe Queue Service.
+
+### Patch Changes
+
+- 51641a0: Bump `@safe-global/safe-modules-deployments` to v3.1.0.
+- 4788754: Build with TypeScript 5.9. Passkey helpers and the WebAuthn test shim now pass `Uint8Array`/`ArrayBuffer` values that satisfy the stricter `BufferSource` typing; the test shim's `rawId` and `userHandle` are now `ArrayBuffer` as the WebAuthn spec requires. No public API changes.
+- 86e392a: chore: upgrade ESLint to v10 and typescript-eslint to v8; drop unused catch bindings flagged by the new rules
+- 260b0e0: Fix the EIP-3770 short name of Whitechain (1875): `wbt` → `wch`, matching the ethereum-lists chain registry.
+- b4fceed: Fix `signTransaction` with `SigningMethod.SAFE_SIGNATURE` on Safe v1.3.0 and v1.4.1 when it receives a `SafeMultisigTransactionResponse`, for example a transaction from the Safe Queue Service through `apiKit.queue`. It now signs the same pre-image as for the equivalent `SafeTransaction` instead of throwing.
+- Updated dependencies [00ab028]
+- Updated dependencies [472afb2]
+  - @safe-global/types-kit@5.0.0
+
 ## 8.0.13
 
 ### Patch Changes

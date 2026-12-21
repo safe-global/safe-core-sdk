@@ -1,5 +1,12 @@
 # @safe-global/types-kit
 
+## 5.0.0
+
+### Major Changes
+
+- 00ab028: Drop support for Node.js 20, which reached end-of-life and does not receive the October 2026 security fixes. Every package now declares `engines: { node: ">=22.0.0" }`; consumers on Node < 22 will see install warnings (or hard failures under `engine-strict`). The SDK is developed on Node 22 and tested in CI on Node 24. There are no API or runtime behaviour changes; this release only raises the supported Node.js floor.
+- 472afb2: Update `SafeMultisigTransactionResponse` and `SafeMultisigConfirmationResponse` to the Safe Queue Service schema and add the `ProposalRoute` type. `SafeMultisigConfirmationListResponse` is removed.
+
 ## 4.0.1
 
 ### Patch Changes

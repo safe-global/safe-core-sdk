@@ -1,1 +1,1 @@
-export const getRelayKitVersion = () => '6.1.7'
+export const getRelayKitVersion = () => '7.0.0'

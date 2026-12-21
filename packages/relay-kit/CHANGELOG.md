@@ -1,5 +1,44 @@
 # @safe-global/relay-kit
 
+## 7.0.0
+
+### Major Changes
+
+- 00ab028: Drop support for Node.js 20, which reached end-of-life and does not receive the October 2026 security fixes. Every package now declares `engines: { node: ">=22.0.0" }`; consumers on Node < 22 will see install warnings (or hard failures under `engine-strict`). The SDK is developed on Node 22 and tested in CI on Node 24. There are no API or runtime behaviour changes; this release only raises the supported Node.js floor.
+- 46e3c34: Remove the Gelato relay integration, deprecated in the previous minor release.
+
+  **Breaking changes**
+  - `GelatoRelayPack` has been deleted and is no longer exported from `@safe-global/relay-kit`.
+  - The `GelatoOptions`, `GelatoEstimateFeeProps`, `GelatoEstimateFeeResult`, `GelatoCreateTransactionProps` and `GelatoExecuteTransactionProps` types have been removed.
+  - The `@gelatonetwork/relay-sdk` dependency has been dropped, so installing `@safe-global/relay-kit` no longer pulls it (or its transitive dependencies) into your tree.
+
+  **Migration**
+
+  Use `Safe4337Pack`, which covers both flows previously served by `GelatoRelayPack`:
+  - Fees paid from the Safe balance (`GelatoRelayPack` with `options.isSponsored: false`) → `Safe4337Pack` with an ERC-20 paymaster.
+  - Sponsored transactions (`GelatoRelayPack` with `options.isSponsored: true` and a 1Balance API key) → `Safe4337Pack` with a verifying paymaster.
+
+  The execution model changes from a relayed Safe transaction to an ERC-4337 user operation: instead of calling `getEstimateFee()`, `createTransaction()` and `executeTransaction()` around a `SafeTransaction`, you call `createTransaction()`, `signSafeOperation()` and `executeTransaction()` around a `SafeOperation`, and you configure a bundler (plus an optional paymaster) rather than a relay API key. See https://docs.safe.global/sdk/relay-kit for the guides.
+
+  If you still need Gelato relaying, call `@gelatonetwork/relay-sdk` directly or stay on `@safe-global/relay-kit@6`.
+
+  `MetaTransactionOptions` and `RelayTransaction` are still exported from `@safe-global/types-kit`, unchanged.
+
+### Patch Changes
+
+- 51641a0: Bump `@safe-global/safe-modules-deployments` to v3.1.0.
+- 4788754: Build with TypeScript 5.9. Passkey helpers and the WebAuthn test shim now pass `Uint8Array`/`ArrayBuffer` values that satisfy the stricter `BufferSource` typing; the test shim's `rawId` and `userHandle` are now `ArrayBuffer` as the WebAuthn spec requires. No public API changes.
+- Updated dependencies [51641a0]
+- Updated dependencies [4788754]
+- Updated dependencies [00ab028]
+- Updated dependencies [86e392a]
+- Updated dependencies [260b0e0]
+- Updated dependencies [472afb2]
+- Updated dependencies [b4fceed]
+- Updated dependencies [472afb2]
+  - @safe-global/protocol-kit@9.0.0
+  - @safe-global/types-kit@5.0.0
+
 ## 6.1.7
 
 ### Patch Changes

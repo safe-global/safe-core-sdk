@@ -1,1 +1,1 @@
-export const getProtocolKitVersion = () => '8.0.13'
+export const getProtocolKitVersion = () => '9.0.0'

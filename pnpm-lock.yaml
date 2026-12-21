@@ -160,8 +160,8 @@ importers:
         specifier: ^1.37.68
         version: 1.37.68
       '@safe-global/safe-modules-deployments':
-        specifier: ^3.0.15
-        version: 3.0.15
+        specifier: ^3.1.0
+        version: 3.1.0
       '@safe-global/types-kit':
         specifier: workspace:^
         version: link:../types-kit
@@ -237,8 +237,8 @@ importers:
         specifier: workspace:^
         version: link:../protocol-kit
       '@safe-global/safe-modules-deployments':
-        specifier: ^3.0.15
-        version: 3.0.15
+        specifier: ^3.1.0
+        version: 3.1.0
       '@safe-global/types-kit':
         specifier: workspace:^
         version: link:../types-kit
@@ -1332,8 +1332,8 @@ packages:
     resolution: {integrity: sha512-K6NgZzUX+DULEpZ1ScEWemRSpP9ixpg8GBXfuGc4o64qMGUYPJKkcl8N/IXKt1t14mLAr1yofxIReVHfiywRSQ==}
     engines: {node: '>=22.0.0', pnpm: '>=10.16.0'}
 
-  '@safe-global/safe-modules-deployments@3.0.15':
-    resolution: {integrity: sha512-EDZny2qqKsOlYmGlpndt9/LSrL4GQwCwzlzq/BqYgWLcukz9+8sYozxenxwuxeJ7zODwFr+VKATEJRY0qbc1dA==}
+  '@safe-global/safe-modules-deployments@3.1.0':
+    resolution: {integrity: sha512-IZcBmHFqfwzILgA+8ftyDkDgvr04c7vZe51WgAwobYJyuhuDmU0hjIxKf5aMlXkIZIM98lmDFLfWbmZTo3zwtg==}
 
   '@safe-global/safe-passkey@0.2.0':
     resolution: {integrity: sha512-B9IpVvwXLvK3m+BRhn9z8kCbEizFmua4YmaUBZ9yr0xM9YsX2PRTnxbFvC7pLph1OQ2u+9O2V3FEmPiS10YEIw==}
@@ -5651,7 +5651,7 @@ snapshots:
     dependencies:
       semver: 7.8.0
 
-  '@safe-global/safe-modules-deployments@3.0.15': {}
+  '@safe-global/safe-modules-deployments@3.1.0': {}
 
   '@safe-global/safe-passkey@0.2.0(ethers@5.4.0)':
     dependencies:

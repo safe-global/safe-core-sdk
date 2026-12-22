@@ -69,6 +69,18 @@ export abstract class BaseClient {
     return this.getEip3770Address(fullAddress, chainId).address
   }
 
+  /**
+   * Encodes a caller-supplied value as a single URL path segment. Rejects the `.` and `..`
+   * segments that normalize out of the path, and percent-encodes everything else so a value
+   * cannot alter the request path or inject a query or fragment.
+   */
+  protected encodePathSegment(value: string, name: string): string {
+    if (value === '.' || value === '..') {
+      throw new Error(`Invalid ${name}`)
+    }
+    return encodeURIComponent(value)
+  }
+
   /** Adds the defined params as query parameters, keeping their names */
   protected addQueryParams(url: URL, params: QueryParams): void {
     Object.entries(params).forEach(([key, value]) => {

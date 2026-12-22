@@ -354,7 +354,7 @@ export class QueueClient extends BaseClient {
       throw new Error('Invalid safeTxHash')
     }
     return this.api({
-      url: `${this.baseUrl}/v1/multisig-transactions/${safeTxHash}`,
+      url: `${this.baseUrl}/v1/multisig-transactions/${this.encodePathSegment(safeTxHash, 'safeTxHash')}`,
       method: HttpMethod.Get
     })
   }
@@ -383,7 +383,7 @@ export class QueueClient extends BaseClient {
     const signature = await signDeleteTransaction(signer, safeTxHash, safe, requestChainId)
 
     return this.api({
-      url: `${this.baseUrl}/v1/multisig-transactions/${safeTxHash}`,
+      url: `${this.baseUrl}/v1/multisig-transactions/${this.encodePathSegment(safeTxHash, 'safeTxHash')}`,
       method: HttpMethod.Delete,
       body: { signature }
     })
@@ -442,7 +442,7 @@ export class QueueClient extends BaseClient {
       throw new Error('Invalid signatures')
     }
     return this.api({
-      url: `${this.baseUrl}/v1/multisig-transactions/${safeTxHash}/signatures`,
+      url: `${this.baseUrl}/v1/multisig-transactions/${this.encodePathSegment(safeTxHash, 'safeTxHash')}/signatures`,
       method: HttpMethod.Post,
       body: { signatures: signatureList }
     })
@@ -521,7 +521,7 @@ export class QueueClient extends BaseClient {
       throw new Error('Invalid messageHash')
     }
     return this.api({
-      url: `${this.baseUrl}/v1/messages/${messageHash}`,
+      url: `${this.baseUrl}/v1/messages/${this.encodePathSegment(messageHash, 'messageHash')}`,
       method: HttpMethod.Get
     })
   }
@@ -547,7 +547,7 @@ export class QueueClient extends BaseClient {
       throw new Error('Invalid signatures')
     }
     return this.api({
-      url: `${this.baseUrl}/v1/messages/${messageHash}/signatures`,
+      url: `${this.baseUrl}/v1/messages/${this.encodePathSegment(messageHash, 'messageHash')}/signatures`,
       method: HttpMethod.Post,
       body: { signatures: signatureList }
     })

@@ -4,9 +4,8 @@ export function createMemoizedFunction<T extends (...args: Parameters<T>) => Ret
   callback: T,
   cache: Record<string, ReturnType<T>> = {}
 ) {
-  const replacer = createSafeContractSerializerReplacer()
   return (...args: Parameters<T>): ReturnType<T> => {
-    const key = JSON.stringify(args, replacer)
+    const key = JSON.stringify(args, createSafeContractSerializerReplacer())
 
     cache[key] = cache[key] || callback(...args)
 

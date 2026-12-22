@@ -139,7 +139,7 @@ const safeAccountConfig: SafeAccountConfig = {
   // Additional optional parameters can be included here
 }
 
-const predictSafe = {
+const predictedSafe = {
   safeAccountConfig,
   safeDeploymentConfig: {
     saltNonce, // optional parameter
@@ -147,7 +147,7 @@ const predictSafe = {
   }
 }
 
-const protocolKit = await Safe.init({ provider, signer, predictSafe })
+const protocolKit = await Safe.init({ provider, signer, predictedSafe })
 
 const deploymentTransaction = await protocolKit.createSafeDeploymentTransaction()
 
@@ -162,7 +162,7 @@ const txHash = await client.sendTransaction({
 
 Once you obtain the `deploymentTransaction` object, you will have an Ethereum transaction object containing the `to`, `value`, and `data` fields. You can execute this transaction using the Ethereum client of your choice. Check the [API Reference](https://github.com/safe-global/safe-core-sdk/tree/main/packages/protocol-kit#deploysafe) for more details on additional configuration parameters.
 
-After successfully executing the transaction and confirming that the Safe has been deployed, you will need to reconnect to the new Safe address. Use the `connect` method to reinitialize the protocol-kit instance with the deployed Safe address:
+After confirming that the Safe has been deployed, await `connect({ safeAddress })` and use the returned Protocol Kit instance for subsequent reads. For direct Protocol Kit reads after deployment with `Safe4337Pack`, await `pack.protocolKit.connect({ safeAddress })` and use the returned instance. Reading a successful UserOperation receipt does not replace `pack.protocolKit`.
 
 ```js
 // Execute this transaction using the Ethereum client of your choice
@@ -181,13 +181,12 @@ const safeAddress = getSafeAddressFromDeploymentTx(txReceipt, safeVersion)
 
 console.log('safeAddress:', safeAddress)
 
-// Reinitialize the instance of protocol-kit using the obtained Safe address
-protocolKit.connect({ safeAddress })
+const deployedProtocolKit = await protocolKit.connect({ safeAddress })
 
-console.log('is Safe deployed:', await protocolKit.isSafeDeployed())
-console.log('Safe Address:', await protocolKit.getAddress())
-console.log('Safe Owners:', await protocolKit.getOwners())
-console.log('Safe Threshold:', await protocolKit.getThreshold())
+console.log('is Safe deployed:', await deployedProtocolKit.isSafeDeployed())
+console.log('Safe Address:', await deployedProtocolKit.getAddress())
+console.log('Safe Owners:', await deployedProtocolKit.getOwners())
+console.log('Safe Threshold:', await deployedProtocolKit.getThreshold())
 ```
 
 ## <a name="create-transaction">4. Create a transaction</a>
